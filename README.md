@@ -1,97 +1,158 @@
-# FreshTrack — Food Inventory & Waste Prevention (MERN)
+# FreshTrack: Food Inventory and Expiry Tracker
 
-**Status: Phase 1 complete (backend foundation).** Auth, personal/household scoping, and pantry CRUD + consume are implemented. React client, recipes, Food Rescue Engine, waste, shopping list and analytics come in later phases (see Roadmap).
+Track groceries, catch expiry dates early and record what you use. Full-stack MERN application, built in phases.
+
+Repository: https://github.com/akanksha-devi/freshtrack
+
+**Status: work in progress.** The backend (authentication, personal pantry, pantry CRUD, consumption tracking) and the React client (auth, dashboard, pantry pages) are complete. Shared households (screens, invitations, roles), recipes, the Food Rescue Engine, waste tracking, shopping list and analytics are planned (see Roadmap).
+
+## Screenshots
+
+### Landing page
+![Landing page](docs/screenshots/landing.jpeg)
+
+### Login
+![Login page](docs/screenshots/login.jpeg)
+
+### Dashboard
+![Dashboard with live summary and items needing attention](docs/screenshots/dashboard.jpeg)
+
+### Add an item
+![Add item form](docs/screenshots/add-item.jpeg)
+
+### Item details and usage
+![Item details with Record use panel](docs/screenshots/item-detail.jpeg)
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18 (Vite), React Router 6, Bootstrap 5, Axios |
+| Backend | Node.js, Express 4, REST API under `/api/v1` |
+| Database | MongoDB Atlas, Mongoose 8 |
+| Security and validation | bcrypt, JWT in an httpOnly cookie, helmet, CORS, express-rate-limit, zod |
+| Testing | Node's built-in test runner, Postman |
+
+## What works today
+
+- Register, log in and log out. Passwords are hashed with bcrypt and the session is a JWT in an httpOnly cookie.
+- Pantry items: add, view, edit and delete, with search, filters (category, location, expiry status), sorting and pagination.
+- Expiry status (fresh, expiring soon, expired, no date) calculated from dates on every request, with a per-user alert window.
+- Record use of an item. Quantity can never go negative.
+- Dashboard with live counts (in pantry, expiring soon, expired, low stock) and a "Needs attention" list.
+- Validation on both client and server, confirmation dialogs, and loading, empty, error and not-found states.
+- Responsive layout in a green, white and neutral theme.
 
 ## Architecture
 
 ```
-React (Vite, Bootstrap)  --Axios (cookies)-->  Express API /api/v1  --Mongoose-->  MongoDB
-                                                  |
-   request -> rateLimit -> protect (who are you?) -> resolveScope (which data may you touch?)
-           -> validate (zod) -> controller (HTTP only) -> service (business logic) -> model
-                                                  |
-                                      centralised errorHandler -> { success:false, error:{...} }
+React (Vite)  --Axios, cookies-->  Express API /api/v1  --Mongoose-->  MongoDB Atlas
+
+request -> rate limit -> protect (who are you?) -> resolveScope (which data may you touch?)
+        -> validate (zod) -> controller (HTTP only) -> service (business logic) -> model
+                                   |
+                       central error handler -> { success: false, error: { message } }
 ```
 
-Layering rule: **routes** wire middleware, **controllers** translate HTTP, **services** hold business logic, **models** define data. Nothing else touches the database.
+The backend is layered: routes wire middleware, controllers translate HTTP, services hold business logic and models define data. On the client, all HTTP calls live in `services/`, never in components.
 
-### Authentication vs authorization (two separate middleware)
-- `protect` — authentication. Verifies a JWT stored in an **httpOnly, SameSite cookie** (not readable by JS, so XSS cannot steal it) and loads the user from the DB. Passwords are hashed with bcrypt (cost 12). Login returns one generic error for unknown email and wrong password.
-- `resolveScope` — authorization. Builds `req.scope` server-side:
-  - no household given → personal scope (`ownerId = req.user._id`)
-  - `x-household-id` header (or `?householdId=`) → the user must be a **member in the database**, otherwise 404 (existence is not leaked)
-  - roles: `owner`, `member` (read/write), `viewer` (read-only; blocked by `requireWrite`)
-- The client never sends an `ownerId`; zod strips it, and every query is built from `req.scope.filter`.
+## Key design decisions
 
-### Key design decisions (good viva answers)
 | Decision | Why |
 |---|---|
-| Expiry status computed on read, never stored | A stored status goes stale at midnight. `utils/expiry.js` is the single source of truth; list filters translate a status into a date-range query so DB filtering and display agree. |
-| Personal XOR household via `scopePlugin` | Mongoose pre-validate hook guarantees exactly one of `ownerId`/`householdId`. |
-| Consume uses one conditional atomic update (`quantity >= requested`, `$inc`) | Two concurrent requests can never drive stock negative, even without transactions. |
-| `runInTransaction` with fallback | Atlas/replica sets get true transactions (item + event written together); a standalone local mongod falls back safely. |
-| `InventoryEvent` is append-only and stores `itemName` | History/analytics survive item deletion. |
-| Sort field whitelist + escaped regex search + zod-typed query | Prevents NoSQL operator injection and arbitrary-field sorting. |
+| Expiry status is computed on read, never stored | A stored status goes stale at midnight. One utility is the single source of truth, and status filters become date-range queries so the database and the display always agree. |
+| Consume uses one atomic conditional update (`quantity >= requested`, then `$inc`) | Two simultaneous requests can never push stock below zero, even without transactions. |
+| Inventory events are append-only and store the item name | History survives item deletion, ready for analytics. |
+| Every query is scoped by the server | The client never supplies an `ownerId`; such fields are stripped by validation. |
+| Sort fields whitelisted, search text escaped, query values typed by zod | Prevents NoSQL operator injection and arbitrary-field sorting. |
+| Session cookie is httpOnly and SameSite | Not readable from JavaScript, which limits what an XSS bug can steal. |
+| Transactions with a safe fallback | Atlas and replica sets get real transactions; a standalone local MongoDB falls back to individually safe operations. |
 
-## Setup
-Requires Node 18+ and MongoDB (local, or a free MongoDB Atlas cluster).
+## Getting started
+
+Requirements: Node.js 18 or newer, and a MongoDB database (a free MongoDB Atlas cluster works).
 
 ```bash
+# 1. API (terminal 1)
 cd server
-cp .env.example .env        # then edit MONGODB_URI and JWT_SECRET
+cp .env.example .env        # Windows: copy .env.example .env
+# edit .env: set MONGODB_URI and JWT_SECRET
 npm install
 npm run dev                 # http://localhost:5000/api/v1/health
-npm test                    # 26 tests, no database needed
+
+# 2. Client (terminal 2)
+cd client
+npm install
+npm run dev                 # http://localhost:5173
 ```
+
+In development, Vite proxies `/api` to the Express server, so the browser sees a single origin and the session cookie works without extra setup. If you use Atlas, add your current IP address under Network Access.
+
+### Environment variables (server/.env)
 
 | Variable | Purpose |
 |---|---|
 | `MONGODB_URI` | Connection string (required) |
-| `JWT_SECRET` | Long random string (required, ≥16 chars) |
+| `JWT_SECRET` | Long random string, at least 16 characters (required) |
 | `PORT` | API port (default 5000) |
 | `CLIENT_URL` | Allowed CORS origin (default http://localhost:5173) |
-| `SESSION_DAYS` | Cookie/JWT lifetime (default 7) |
-| `COOKIE_SAMESITE` | `lax` (default) or `none` for cross-site hosting (forces Secure) |
-| `BCRYPT_ROUNDS` | Hash cost (default 12) |
+| `SESSION_DAYS` | Session lifetime in days (default 7) |
+| `COOKIE_SAMESITE` | `lax` (default), or `none` for cross-site hosting (forces Secure cookies) |
+| `BCRYPT_ROUNDS` | Password hash cost (default 12) |
 
-## API contract (base `/api/v1`)
-Responses: `{ success, data, meta? }` or `{ success:false, error:{ message, details? } }`.
+Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Never commit `.env`; it is listed in `.gitignore`.
 
-| Method & path | Status | Notes |
-|---|---|---|
-| POST `/auth/register`, `/auth/login`, `/auth/logout`; GET `/auth/me` | ✅ | Sets/clears session cookie |
-| POST/GET `/households`, GET/PATCH `/households/:id` | ✅ | Create makes you owner; rename is owner-only |
-| Invitations, member role change/removal | Phase 3 | |
-| POST/GET `/pantry/items` | ✅ | GET query: `search, category, location, status, sort, order, page, limit` |
-| GET/PUT/PATCH/DELETE `/pantry/items/:itemId` | ✅ | PUT = full replace, PATCH = partial |
-| POST `/pantry/items/:itemId/consume` | ✅ | `{quantity, note?}`; 409 if more than available |
-| GET `/pantry/expiring`, `/pantry/summary` | ✅ | `?days=5&includeExpired=true` |
-| Recipes, waste, shopping list, analytics | Phases 4–5 | |
+The client has one optional variable, `VITE_API_URL`, for an API hosted at a different address.
 
-Switch to a household by adding header `x-household-id: <id>` to any `/pantry` request.
+## API
 
-## Manual test checklist (Postman, needs MongoDB)
-1. Register → note the `Set-Cookie`; `GET /auth/me` returns you. Logout → `/auth/me` is 401.
-2. `POST /pantry/items` with `quantity: 0` or `-1` → 400. Valid body → 201 with `expiryStatus`.
-3. Create items expiring yesterday / in 2 days / in 30 days; check `?status=expired|expiring_soon|fresh` and `GET /pantry/summary`.
-4. `POST .../consume` with more than available → 409; within range → quantity drops.
-5. Second user: `GET /pantry/items/<first user's id>` → 404.
-6. Create a household as user A; as user B send `x-household-id: <A's household>` → 404.
-7. Try `sort=passwordHash` → 400; try `ownerId` in a POST body → ignored.
+Base path `/api/v1`. Responses are `{ success, data, meta? }`, or `{ success: false, error: { message, details? } }`.
 
-## Verified vs not yet verified
-- **Verified here:** all files load; 26 automated tests pass (expiry boundaries, validation rules, auth gate, malformed JSON, 404 shape, logout).
-- **Not verified here:** anything that needs a live MongoDB (register → login round trip, CRUD, scope isolation, consume, transactions). Run the checklist above before moving on.
+| Endpoint | Description |
+|---|---|
+| `POST /auth/register`, `/auth/login`, `/auth/logout` | Authentication; sets or clears the session cookie |
+| `GET /auth/me` | Current user |
+| `GET /pantry/items` | List with `search`, `category`, `location`, `status`, `sort`, `order`, `page`, `limit` |
+| `POST /pantry/items` | Create item (quantity must be above 0) |
+| `GET`, `PUT`, `PATCH`, `DELETE /pantry/items/:itemId` | Read, replace, partially update, delete |
+| `POST /pantry/items/:itemId/consume` | Record use; 409 if more than available |
+| `GET /pantry/expiring`, `/pantry/summary` | Items needing attention; dashboard counts |
+| `POST`, `GET /households`, `GET`, `PATCH /households/:id` | Basic household endpoints (API only; no screens yet) |
+
+## Pages
+
+| Route | Page |
+|---|---|
+| `/` | Landing |
+| `/login`, `/register` | Authentication |
+| `/app/dashboard` | Summary and items needing attention |
+| `/app/pantry` | Searchable, filterable list (filters live in the URL) |
+| `/app/pantry/new`, `/app/pantry/:itemId`, `/app/pantry/:itemId/edit` | Add, details with "Record use", edit |
+| `*` | Not found |
+
+The other sidebar entries (Recipes, Shopping list, Waste, Analytics, Households, Settings) are marked "Soon" and open placeholder pages.
+
+## Testing
+
+```bash
+cd server
+npm test        # 26 automated tests, no database needed
+```
+
+The tests cover expiry boundary logic, validation rules (quantity, dates, whitelisted sort, weak passwords) and HTTP behaviour (protected routes reject anonymous requests and forged cookies, malformed JSON returns 400 without a stack trace, unknown routes return a JSON 404). Database-backed behaviour (CRUD, filtering, consumption limits, isolation between users) was tested manually with Postman. The client has no automated tests yet.
 
 ## Known limitations
-- Expiry dates are compared by UTC day; a user in India may see a status flip ~5.5 hours off local midnight.
-- Floating-point quantities (e.g. repeated 0.1 consumption) can leave tiny residues; rounding is a later refinement.
-- Date labels are treated as labels only; the app never claims food is safe.
+
+- Expiry dates are compared by UTC day, so a status can change about 5.5 hours away from local midnight in India.
+- Repeated fractional consumption (for example 0.1 at a time) can leave tiny rounding residues.
+- Date labels are treated as labels only. The app never claims that food is safe.
+- Not deployed yet.
 
 ## Roadmap
-1. ✅ Backend foundation (this milestone)
-2. React client: Vite, router, layout, auth context, pantry pages
-3. Invitations & member management, household selector
-4. Recipe seed (20 recipes), matching, Food Rescue Engine, consumption history, waste
+
+1. ✅ Backend: auth, personal pantry, consumption, expiry
+2. ✅ React client: auth, dashboard, pantry pages
+3. Households: invitations, roles, household switcher, settings
+4. Recipes, the Food Rescue Engine, consumption history, waste tracking
 5. Shopping list, analytics, external recipe API with fallback
-6. Polish, deployment, Postman collection, diagrams, report
+6. Deployment, Postman collection, diagrams, report
