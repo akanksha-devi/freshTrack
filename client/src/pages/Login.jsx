@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AuthShell from '../components/AuthShell.jsx';
 import useAuth from '../hooks/useAuth.js';
 import { getErrorMessage } from '../services/api.js';
 
 export default function Login() {
   const { login } = useAuth();
+  const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -41,7 +42,7 @@ export default function Login() {
     <AuthShell
       title="Log in"
       subtitle="Welcome back. Pick up where you left off."
-      footer={<>New to FreshTrack? <Link to="/register">Create an account</Link></>}
+      footer={<>New to FreshTrack? <Link to="/register" state={location.state}>Create an account</Link></>}
     >
       {serverError && <div className="alert alert-danger" role="alert">{serverError}</div>}
       <form onSubmit={handleSubmit} noValidate>

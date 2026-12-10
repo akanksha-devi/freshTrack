@@ -28,7 +28,7 @@ exports.resolveScope = asyncHandler(async (req, _res, next) => {
   if (!mongoose.isValidObjectId(householdId)) throw new ApiError(400, 'Invalid household id');
 
   const household = await Household.findOne({ _id: householdId, 'members.userId': req.user._id }).select('members');
-  if (!household) throw new ApiError(404, 'Household not found');
+  if (!household) throw new ApiError(404, 'Household not found', undefined, 'HOUSEHOLD_NOT_FOUND');
 
   const role = household.members.find((m) => m.userId.equals(req.user._id)).role;
   req.scope = {

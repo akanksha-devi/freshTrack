@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AuthShell from '../components/AuthShell.jsx';
 import useAuth from '../hooks/useAuth.js';
 import { getErrorMessage, getFieldErrors } from '../services/api.js';
@@ -16,6 +16,7 @@ function validate(f) {
 
 export default function Register() {
   const { register } = useAuth();
+  const location = useLocation();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -57,7 +58,7 @@ export default function Register() {
     <AuthShell
       title="Create your account"
       subtitle="It takes a minute. You can add a household later."
-      footer={<>Already registered? <Link to="/login">Log in</Link></>}
+      footer={<>Already registered? <Link to="/login" state={location.state}>Log in</Link></>}
     >
       {serverError && <div className="alert alert-danger" role="alert">{serverError}</div>}
       <form onSubmit={handleSubmit} noValidate>

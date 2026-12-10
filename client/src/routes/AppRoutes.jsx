@@ -15,6 +15,9 @@ const Pantry = lazy(() => import('../pages/Pantry.jsx'));
 const PantryNew = lazy(() => import('../pages/PantryNew.jsx'));
 const PantryDetail = lazy(() => import('../pages/PantryDetail.jsx'));
 const PantryEdit = lazy(() => import('../pages/PantryEdit.jsx'));
+const Households = lazy(() => import('../pages/Households.jsx'));
+const Settings = lazy(() => import('../pages/Settings.jsx'));
+const AcceptInvite = lazy(() => import('../pages/AcceptInvite.jsx'));
 const NotFound = lazy(() => import('../pages/NotFound.jsx'));
 
 export default function AppRoutes() {
@@ -38,9 +41,11 @@ export default function AppRoutes() {
           <Route path="shopping-list" element={<ComingSoon title="Shopping list" phase="Phase 5" text="A shopping list with restock suggestions based on your low-stock levels." />} />
           <Route path="waste" element={<ComingSoon title="Waste tracking" phase="Phase 4" text="Record what you throw away and why, so you can see where food is being wasted." />} />
           <Route path="analytics" element={<ComingSoon title="Analytics" phase="Phase 5" text="Charts for waste, consumption and expiry, calculated from your own records." />} />
-          <Route path="households" element={<ComingSoon title="Households" phase="Phase 3" text="Share one pantry with roommates or family, with owner, member and viewer roles." />} />
-          <Route path="settings" element={<ComingSoon title="Settings" phase="Phase 3" text="Choose your alert window and dietary preferences." />} />
+          <Route path="households" element={<Households />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
+
+        <Route path="/invite/:token" element={<ProtectedRoute><AcceptInvite /></ProtectedRoute>} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

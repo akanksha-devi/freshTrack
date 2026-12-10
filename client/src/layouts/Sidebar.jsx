@@ -8,8 +8,8 @@ const NAV = [
   { to: '/app/shopping-list', icon: 'bi-cart3', label: 'Shopping list', soon: true },
   { to: '/app/waste', icon: 'bi-trash3', label: 'Waste', soon: true },
   { to: '/app/analytics', icon: 'bi-bar-chart', label: 'Analytics', soon: true },
-  { to: '/app/households', icon: 'bi-people', label: 'Households', soon: true },
-  { to: '/app/settings', icon: 'bi-gear', label: 'Settings', soon: true },
+  { to: '/app/households', icon: 'bi-people', label: 'Households' },
+  { to: '/app/settings', icon: 'bi-gear', label: 'Settings' },
 ];
 
 export default function Sidebar({ open, onClose }) {

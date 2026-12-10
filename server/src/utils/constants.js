@@ -5,5 +5,6 @@ module.exports = {
   ROLES: ['owner', 'member', 'viewer'],
   EVENT_TYPES: ['added', 'consumed', 'adjusted', 'discarded'],
   WASTE_REASONS: ['expired', 'spoiled', 'leftovers', 'overcooked', 'disliked', 'other'],
+  DIETARY: ['vegetarian', 'eggetarian', 'vegan', 'jain', 'gluten-free', 'dairy-free', 'nut-free'],
   EXPIRY_STATUSES: ['fresh', 'expiring_soon', 'expired', 'unknown'],
 };

@@ -53,3 +53,20 @@ test('logout works without a session and clears the cookie', async () => {
   assert.equal(res.status, 200);
   assert.match(res.headers.get('set-cookie') || '', /freshtrack_session=;/);
 });
+
+test('new household and settings routes are behind authentication', async () => {
+  const id = '507f1f77bcf86cd799439011';
+  const calls = [
+    ['POST', '/households/invitations/accept', { token: 'x'.repeat(30) }],
+    ['GET', `/households/${id}/invitations`],
+    ['POST', `/households/${id}/invitations`, { email: 'a@b.co' }],
+    ['DELETE', `/households/${id}/invitations/${id}`],
+    ['PATCH', `/households/${id}/members/${id}`, { role: 'viewer' }],
+    ['DELETE', `/households/${id}/members/${id}`],
+    ['PATCH', '/auth/me', { name: 'Asha' }],
+  ];
+  for (const [method, path, body] of calls) {
+    const res = await json(path, { method, ...(body && { body: JSON.stringify(body) }) });
+    assert.equal(res.status, 401, `${method} ${path}`);
+  }
+});

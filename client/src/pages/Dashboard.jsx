@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import useAuth from '../hooks/useAuth.js';
 import useFetch from '../hooks/useFetch.js';
+import useHousehold from '../hooks/useHousehold.js';
 import * as pantryService from '../services/pantryService.js';
 import StatCard from '../components/StatCard.jsx';
 import ExpiryAlert from '../components/ExpiryAlert.jsx';
@@ -10,6 +11,7 @@ import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { canWrite } = useHousehold();
   const { data, loading, error, reload } = useFetch(
     () =>
       Promise.all([pantryService.summary(), pantryService.expiring({ includeExpired: 'true' })]).then(
@@ -24,7 +26,9 @@ export default function Dashboard() {
     <>
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <h1 className="page-title mb-0">Hello, {firstName}</h1>
-        <Link to="/app/pantry/new" className="btn btn-primary"><i className="bi bi-plus-lg me-1" aria-hidden="true" />Add item</Link>
+        {canWrite && (
+          <Link to="/app/pantry/new" className="btn btn-primary"><i className="bi bi-plus-lg me-1" aria-hidden="true" />Add item</Link>
+        )}
       </div>
 
       {loading && <LoadingSpinner label="Loading your pantry" />}
@@ -35,7 +39,7 @@ export default function Dashboard() {
           icon="bi-basket"
           title="Your pantry is empty"
           message="Add the groceries you have at home, with the dates printed on the packs, and FreshTrack will start watching them."
-          action={<Link to="/app/pantry/new" className="btn btn-primary">Add your first item</Link>}
+          action={canWrite ? <Link to="/app/pantry/new" className="btn btn-primary">Add your first item</Link> : undefined}
         />
       )}
 

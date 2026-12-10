@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import useFetch from '../hooks/useFetch.js';
 import FoodItemForm from '../components/FoodItemForm.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import ReadOnlyNotice from '../components/ReadOnlyNotice.jsx';
+import useHousehold from '../hooks/useHousehold.js';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import * as pantryService from '../services/pantryService.js';
 import { getErrorMessage, getFieldErrors } from '../services/api.js';
@@ -15,6 +17,7 @@ export default function PantryEdit() {
   const [submitting, setSubmitting] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+  const { canWrite } = useHousehold();
 
   const handleSubmit = async (payload) => {
     setSubmitting(true);
@@ -29,6 +32,8 @@ export default function PantryEdit() {
       setSubmitting(false);
     }
   };
+
+  if (!canWrite) return <ReadOnlyNotice />;
 
   return (
     <>

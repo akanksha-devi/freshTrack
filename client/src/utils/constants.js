@@ -18,3 +18,13 @@ export const SORT_OPTIONS = [
 
 export const PAGE_SIZE = 10;
 export const label = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
+
+export const DIETARY_OPTIONS = [
+  { value: 'vegetarian', label: 'Vegetarian' },
+  { value: 'eggetarian', label: 'Eggetarian' },
+  { value: 'vegan', label: 'Vegan' },
+  { value: 'jain', label: 'Jain' },
+  { value: 'gluten-free', label: 'Gluten-free' },
+  { value: 'dairy-free', label: 'Dairy-free' },
+  { value: 'nut-free', label: 'Nut-free' },
+];

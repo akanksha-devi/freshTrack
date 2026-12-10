@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useFetch from '../hooks/useFetch.js';
+import useHousehold from '../hooks/useHousehold.js';
 import * as pantryService from '../services/pantryService.js';
 import { PAGE_SIZE } from '../utils/constants.js';
 import SearchBar from '../components/SearchBar.jsx';
@@ -14,6 +15,7 @@ import LoadingSpinner from '../components/LoadingSpinner.jsx';
 export default function Pantry() {
   // Search, filters, sort and page all live in the URL, so a filtered view can be bookmarked or shared.
   const [params, setParams] = useSearchParams();
+  const { canWrite } = useHousehold();
   const filters = useMemo(
     () => ({
       search: params.get('search') || '',
@@ -70,7 +72,9 @@ export default function Pantry() {
     <>
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h1 className="page-title mb-0">Pantry</h1>
-        <Link to="/app/pantry/new" className="btn btn-primary"><i className="bi bi-plus-lg me-1" aria-hidden="true" />Add item</Link>
+        {canWrite && (
+          <Link to="/app/pantry/new" className="btn btn-primary"><i className="bi bi-plus-lg me-1" aria-hidden="true" />Add item</Link>
+        )}
       </div>
 
       <div className="mb-3 d-grid gap-2">
@@ -85,7 +89,7 @@ export default function Pantry() {
         hasFilters ? (
           <EmptyState icon="bi-funnel" title="No items match these filters" message="Try a different search or clear the filters." action={<button type="button" className="btn btn-outline-primary" onClick={handleReset}>Clear filters</button>} />
         ) : (
-          <EmptyState icon="bi-basket" title="No items yet" message="Add what you have at home, along with the dates printed on the packs." action={<Link to="/app/pantry/new" className="btn btn-primary">Add your first item</Link>} />
+          <EmptyState icon="bi-basket" title="No items yet" message="Add what you have at home, along with the dates printed on the packs." action={canWrite ? <Link to="/app/pantry/new" className="btn btn-primary">Add your first item</Link> : undefined} />
         )
       )}
 

@@ -34,3 +34,12 @@ exports.cookieOptions = () => ({
   maxAge: env.sessionDays * 24 * 60 * 60 * 1000,
   path: '/',
 });
+
+// Updates only whitelisted profile fields. Dotted $set keys change single preference values
+// without overwriting the rest of the preferences object.
+exports.updateProfile = async (user, { name, preferences }) => {
+  const set = {};
+  if (name !== undefined) set.name = name;
+  for (const [key, value] of Object.entries(preferences || {})) set[`preferences.${key}`] = value;
+  return User.findByIdAndUpdate(user._id, { $set: set }, { new: true, runValidators: true });
+};

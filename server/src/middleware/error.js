@@ -9,9 +9,10 @@ exports.errorHandler = (err, _req, res, _next) => {
   let status = 500;
   let message = 'Internal server error';
   let details;
+  let code;
 
   if (err instanceof ApiError) {
-    status = err.status; message = err.message; details = err.details;
+    status = err.status; message = err.message; details = err.details; code = err.errorCode;
   } else if (err.name === 'ValidationError') {
     status = 400; message = 'Validation failed';
     details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
@@ -27,5 +28,8 @@ exports.errorHandler = (err, _req, res, _next) => {
 
   if (status >= 500) console.error(err); // logged server-side only
 
-  res.status(status).json({ success: false, error: { message, ...(details && { details }) } });
+  res.status(status).json({
+    success: false,
+    error: { message, ...(code && { code }), ...(details && { details }) },
+  });
 };

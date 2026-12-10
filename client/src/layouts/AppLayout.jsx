@@ -4,10 +4,12 @@ import Sidebar from './Sidebar.jsx';
 import Header from './Header.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import useAuth from '../hooks/useAuth.js';
+import useHousehold from '../hooks/useHousehold.js';
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { activeId } = useHousehold();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -28,7 +30,8 @@ export default function AppLayout() {
         <Header user={user} onMenu={() => setMenuOpen(true)} onLogout={handleLogout} />
         <main className="app-content">
           <Suspense fallback={<LoadingSpinner />}>
-            <Outlet />
+            {/* Changing the key remounts the page, so switching pantries always refetches fresh data. */}
+            <Outlet key={activeId || 'personal'} />
           </Suspense>
         </main>
       </div>

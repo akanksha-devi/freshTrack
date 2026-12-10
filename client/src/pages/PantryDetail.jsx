@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import useFetch from '../hooks/useFetch.js';
+import useHousehold from '../hooks/useHousehold.js';
 import * as pantryService from '../services/pantryService.js';
 import { getErrorMessage } from '../services/api.js';
 import ExpiryBadge from '../components/ExpiryBadge.jsx';
@@ -13,6 +14,7 @@ import { dayText, formatDate, formatMoney, formatQty } from '../utils/format.js'
 export default function PantryDetail() {
   const { itemId } = useParams();
   const navigate = useNavigate();
+  const { canWrite } = useHousehold();
   const { data: item, loading, error, reload } = useFetch(() => pantryService.get(itemId), [itemId]);
 
   const [useQty, setUseQty] = useState('');
@@ -85,10 +87,12 @@ export default function PantryDetail() {
           <h1 className="page-title mb-0">{item.name}</h1>
           <ExpiryBadge status={item.expiryStatus} large />
         </div>
+        {canWrite && (
         <div className="d-flex gap-2">
           <Link to={`/app/pantry/${itemId}/edit`} className="btn btn-outline-secondary"><i className="bi bi-pencil me-1" aria-hidden="true" />Edit</Link>
           <button type="button" className="btn btn-outline-danger" onClick={() => setConfirmOpen(true)}><i className="bi bi-trash3 me-1" aria-hidden="true" />Delete</button>
         </div>
+        )}
       </div>
 
       <ErrorMessage message={deleteError} />
@@ -111,7 +115,9 @@ export default function PantryDetail() {
         <div className="col-lg-5">
           <section className="panel p-3 p-md-4 h-100">
             <h2 className="h5">Record use</h2>
-            {item.quantity === 0 ? (
+            {!canWrite ? (
+              <p className="text-stone mb-0">You have view-only access to this household.</p>
+            ) : item.quantity === 0 ? (
               <p className="text-stone mb-0">This item is used up. Edit it to add new stock.</p>
             ) : (
               <form onSubmit={handleConsume} noValidate>

@@ -24,3 +24,5 @@ exports.logout = (_req, res) => {
 };
 
 exports.me = (req, res) => ok(res, { user: req.user });
+
+exports.updateMe = asyncHandler(async (req, res) => ok(res, { user: await authService.updateProfile(req.user, req.body) }));
