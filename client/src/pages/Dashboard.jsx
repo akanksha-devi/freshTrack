@@ -8,6 +8,8 @@ import ExpiryAlert from '../components/ExpiryAlert.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
+import FoodRescueSection from '../components/FoodRescueSection.jsx';
+import RecentActivity from '../components/RecentActivity.jsx';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -52,7 +54,7 @@ export default function Dashboard() {
             <StatCard label="Low stock" value={data.summary.lowStock} hint="At or below your level" to="/app/pantry" />
           </div>
 
-          <section className="panel">
+          <section className="panel mb-4">
             <div className="panel-head">
               <h2 className="h5 mb-0">Needs attention</h2>
               <Link to="/app/pantry" className="small">See all items</Link>
@@ -66,6 +68,9 @@ export default function Dashboard() {
               Dates are the best-before or use-by labels on the pack. They help you decide what to use first. They don't tell you whether food is safe to eat.
             </p>
           </section>
+
+          <FoodRescueSection />
+          <RecentActivity />
         </>
       )}
     </>

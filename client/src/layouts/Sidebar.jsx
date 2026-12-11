@@ -4,9 +4,9 @@ import Brand from '../components/Brand.jsx';
 const NAV = [
   { to: '/app/dashboard', icon: 'bi-grid', label: 'Dashboard' },
   { to: '/app/pantry', icon: 'bi-basket', label: 'Pantry' },
-  { to: '/app/recipes', icon: 'bi-journal-text', label: 'Recipes', soon: true },
+  { to: '/app/recipes', icon: 'bi-journal-text', label: 'Recipes' },
   { to: '/app/shopping-list', icon: 'bi-cart3', label: 'Shopping list', soon: true },
-  { to: '/app/waste', icon: 'bi-trash3', label: 'Waste', soon: true },
+  { to: '/app/waste', icon: 'bi-trash3', label: 'Waste' },
   { to: '/app/analytics', icon: 'bi-bar-chart', label: 'Analytics', soon: true },
   { to: '/app/households', icon: 'bi-people', label: 'Households' },
   { to: '/app/settings', icon: 'bi-gear', label: 'Settings' },

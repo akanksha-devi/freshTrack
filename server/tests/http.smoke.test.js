@@ -70,3 +70,17 @@ test('new household and settings routes are behind authentication', async () => 
     assert.equal(res.status, 401, `${method} ${path}`);
   }
 });
+
+test('phase 4 routes are behind authentication', async () => {
+  const id = '507f1f77bcf86cd799439011';
+  const calls = [
+    ['GET', '/recipes'], ['GET', `/recipes/${id}`], ['POST', '/recipes/match', {}],
+    ['POST', `/recipes/favorites/${id}`], ['DELETE', `/recipes/favorites/${id}`],
+    ['GET', '/rescue'], ['GET', '/waste'], ['GET', '/waste/summary'], ['POST', '/waste', { pantryItemId: id, quantity: 1 }],
+    ['GET', '/pantry/history'],
+  ];
+  for (const [method, path, body] of calls) {
+    const res = await json(path, { method, ...(body && { body: JSON.stringify(body) }) });
+    assert.equal(res.status, 401, `${method} ${path}`);
+  }
+});

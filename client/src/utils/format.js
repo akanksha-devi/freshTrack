@@ -14,3 +14,7 @@ export function dayText(status, days) {
   if (days === 1) return 'tomorrow';
   return `in ${days} days`;
 }
+
+const dateTimeFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+export const formatDateTime = (iso) => (iso ? dateTimeFmt.format(new Date(iso)) : '');
+export const percent = (weight) => `${Math.round(weight * 100)}%`;

@@ -28,3 +28,15 @@ export const DIETARY_OPTIONS = [
   { value: 'dairy-free', label: 'Dairy-free' },
   { value: 'nut-free', label: 'Nut-free' },
 ];
+
+export const WASTE_REASONS = [
+  { value: 'expired', label: 'Expired' },
+  { value: 'spoiled', label: 'Spoiled' },
+  { value: 'leftovers', label: 'Leftovers' },
+  { value: 'overcooked', label: 'Overcooked or burnt' },
+  { value: 'disliked', label: "Didn't like it" },
+  { value: 'other', label: 'Other' },
+];
+export const reasonLabel = (value) => WASTE_REASONS.find((r) => r.value === value)?.label || label(value);
+
+export const EVENT_LABELS = { added: 'Added', consumed: 'Used', adjusted: 'Adjusted', discarded: 'Wasted' };

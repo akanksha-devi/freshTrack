@@ -155,3 +155,43 @@ a.ledger-item:hover { background: var(--ft-moss); color: inherit; }
 .household-item.selected { background: var(--ft-moss); border-left-color: var(--ft-leaf); }
 .invite-result { border: 1px solid var(--ft-line); border-left: 4px solid var(--ft-leaf); border-radius: 6px; padding: 0.85rem 1rem; background: #f3f7f1; }
 .alert-success { --bs-alert-color: var(--ft-leaf-dark); --bs-alert-bg: var(--ft-moss); --bs-alert-border-color: #c3d8c0; }
+
+/* Recipes */
+.recipe-card { background: #fff; border: 1px solid var(--ft-line); border-radius: 8px; padding: 1rem 1.1rem; height: 100%; }
+.coverage { height: 6px; background: #e8eee6; border-radius: 3px; overflow: hidden; margin-top: 0.2rem; }
+.coverage-fill { height: 100%; background: var(--ft-leaf); }
+.rescue-note { color: var(--ft-leaf-dark); font-weight: 500; }
+.icon-btn { background: transparent; border: 0; padding: 0.15rem 0.35rem; color: var(--ft-leaf-dark); font-size: 1.1rem; line-height: 1; }
+.icon-btn:hover { background: var(--ft-moss); border-radius: 4px; }
+.ingredient-row { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--ft-line); }
+.ingredient-row:last-child { border-bottom: 0; }
+.method { padding-left: 1.2rem; }
+.method li { margin-bottom: 0.6rem; padding-left: 0.2rem; }
+
+/* Food Rescue */
+.stamp-level-high { color: #fff; background: var(--ft-leaf-dark); border-color: var(--ft-leaf-dark); }
+.rescue-row { display: flex; gap: 1rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--ft-line); }
+.rescue-score { flex: 0 0 3.6rem; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--ft-leaf-dark); }
+.parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; max-width: 28rem; }
+.part { display: grid; grid-template-columns: 1fr auto; gap: 0 0.4rem; align-items: center; font-size: 0.78rem; color: var(--ft-stone); }
+.part-label { grid-column: 1 / 3; }
+.part-value { font-weight: 600; color: var(--ft-ink); }
+.mini-bar { display: block; height: 5px; background: #e8eee6; border-radius: 3px; overflow: hidden; }
+.mini-bar > span { display: block; height: 100%; background: var(--ft-leaf); }
+details > summary { cursor: pointer; }
+
+/* Activity */
+.activity-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--ft-line); }
+.activity-row:last-child { border-bottom: 0; }
+.activity-type { flex: 0 0 4.4rem; font-size: 0.8rem; font-weight: 600; }
+.activity-added, .activity-consumed { color: var(--ft-leaf-dark); }
+.activity-adjusted { color: var(--ft-stone); }
+.activity-discarded { color: var(--ft-red); }
+
+/* Waste */
+.ledger-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 767.98px) {
+  .ledger-3 { grid-template-columns: 1fr; }
+  .ledger-3 .ledger-item { border-right: 0; border-bottom: 1px solid var(--ft-line); }
+  .parts { grid-template-columns: 1fr; }
+}

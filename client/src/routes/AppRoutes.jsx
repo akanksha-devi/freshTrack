@@ -15,6 +15,9 @@ const Pantry = lazy(() => import('../pages/Pantry.jsx'));
 const PantryNew = lazy(() => import('../pages/PantryNew.jsx'));
 const PantryDetail = lazy(() => import('../pages/PantryDetail.jsx'));
 const PantryEdit = lazy(() => import('../pages/PantryEdit.jsx'));
+const Recipes = lazy(() => import('../pages/Recipes.jsx'));
+const RecipeDetail = lazy(() => import('../pages/RecipeDetail.jsx'));
+const Waste = lazy(() => import('../pages/Waste.jsx'));
 const Households = lazy(() => import('../pages/Households.jsx'));
 const Settings = lazy(() => import('../pages/Settings.jsx'));
 const AcceptInvite = lazy(() => import('../pages/AcceptInvite.jsx'));
@@ -35,11 +38,10 @@ export default function AppRoutes() {
           <Route path="pantry/new" element={<PantryNew />} />
           <Route path="pantry/:itemId" element={<PantryDetail />} />
           <Route path="pantry/:itemId/edit" element={<PantryEdit />} />
-
-          <Route path="recipes" element={<ComingSoon title="Recipes" phase="Phase 4" text="Recipe matching and the Food Rescue Engine will suggest meals that use what is about to expire." />} />
-          <Route path="recipes/:recipeId" element={<ComingSoon title="Recipe details" phase="Phase 4" text="Recipe details arrive together with recipe matching." />} />
+          <Route path="recipes" element={<Recipes />} />
+          <Route path="recipes/:recipeId" element={<RecipeDetail />} />
           <Route path="shopping-list" element={<ComingSoon title="Shopping list" phase="Phase 5" text="A shopping list with restock suggestions based on your low-stock levels." />} />
-          <Route path="waste" element={<ComingSoon title="Waste tracking" phase="Phase 4" text="Record what you throw away and why, so you can see where food is being wasted." />} />
+          <Route path="waste" element={<Waste />} />
           <Route path="analytics" element={<ComingSoon title="Analytics" phase="Phase 5" text="Charts for waste, consumption and expiry, calculated from your own records." />} />
           <Route path="households" element={<Households />} />
           <Route path="settings" element={<Settings />} />
