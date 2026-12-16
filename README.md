@@ -1,158 +1,137 @@
-# FreshTrack: Food Inventory and Expiry Tracker
+# FreshTrack: Smart Food Inventory and Waste Prevention System
 
-Track groceries, catch expiry dates early and record what you use. Full-stack MERN application, built in phases.
+FreshTrack is a MERN web application for managing personal and shared food inventories. It helps users track pantry items and expiry dates, find recipes using available ingredients, record food waste, and review inventory information.
 
-Repository: https://github.com/akanksha-devi/freshtrack
+## Project Status
 
-**Status: work in progress.** The backend (authentication, personal pantry, pantry CRUD, consumption tracking) and the React client (auth, dashboard, pantry pages) are complete. Shared households (screens, invitations, roles), recipes, the Food Rescue Engine, waste tracking, shopping list and analytics are planned (see Roadmap).
+**Phase 5 is implemented in the current build.** The application includes pantry and expiry tracking, recipes, Food Rescue prioritization, waste tracking, a shopping list, analytics, and household roles.
 
-## Screenshots
+## Features
 
-### Landing page
-![Landing page](docs/screenshots/landing.jpeg)
+- Register, log in, and log out.
+- Add, view, search, filter, edit, and delete pantry items.
+- Track expiry dates and see items that need attention.
+- Match recipes with pantry ingredients and see missing ingredients.
+- Use Food Rescue scores to help prioritize what to use first. The score is a planning aid, not a food-safety assessment.
+- Record food waste and view estimated costs when cost information is available.
+- Manage a shopping list and add purchased items to the pantry.
+- Review waste and inventory analytics.
+- Share a pantry through households with member roles.
+- Set expiry alert windows and dietary preferences.
+
+## Application Screenshots
 
 ### Login
-![Login page](docs/screenshots/login.jpeg)
+
+![FreshTrack login](docs/screenshots/login.jpeg)
 
 ### Dashboard
-![Dashboard with live summary and items needing attention](docs/screenshots/dashboard.jpeg)
 
-### Add an item
-![Add item form](docs/screenshots/add-item.jpeg)
+![FreshTrack dashboard](docs/screenshots/dashboard.jpeg)
 
-### Item details and usage
-![Item details with Record use panel](docs/screenshots/item-detail.jpeg)
+### Pantry
 
-## Tech stack
+![FreshTrack pantry](docs/screenshots/pantry.jpeg)
 
-| Layer | Technology |
+### Recipes
+
+![FreshTrack recipes](docs/screenshots/recipes.jpeg)
+
+### Food Rescue
+
+![FreshTrack Food Rescue](docs/screenshots/food_rescue.jpeg)
+
+### Waste Tracking
+
+![FreshTrack waste tracking](docs/screenshots/waste.jpeg)
+
+### Shopping List
+
+![FreshTrack shopping list](docs/screenshots/shopping.jpeg)
+
+### Analytics
+
+![FreshTrack analytics](docs/screenshots/analytics.jpeg)
+
+### Households
+
+![FreshTrack households](docs/screenshots/households.jpeg)
+
+### Settings
+
+![FreshTrack settings](docs/screenshots/settings.jpeg)
+
+## Technology
+
+| Part | Technologies |
 |---|---|
-| Frontend | React 18 (Vite), React Router 6, Bootstrap 5, Axios |
-| Backend | Node.js, Express 4, REST API under `/api/v1` |
-| Database | MongoDB Atlas, Mongoose 8 |
-| Security and validation | bcrypt, JWT in an httpOnly cookie, helmet, CORS, express-rate-limit, zod |
-| Testing | Node's built-in test runner, Postman |
+| Client | React, Vite, React Router, Bootstrap, Axios, Recharts |
+| Server | Node.js, Express, REST API |
+| Database | MongoDB, Mongoose |
+| Validation and security | Zod, bcrypt, JWT in an HTTP-only cookie |
 
-## What works today
+The client communicates with the server API under `/api/v1`. The server accesses MongoDB; the browser does not connect to the database directly.
 
-- Register, log in and log out. Passwords are hashed with bcrypt and the session is a JWT in an httpOnly cookie.
-- Pantry items: add, view, edit and delete, with search, filters (category, location, expiry status), sorting and pagination.
-- Expiry status (fresh, expiring soon, expired, no date) calculated from dates on every request, with a per-user alert window.
-- Record use of an item. Quantity can never go negative.
-- Dashboard with live counts (in pantry, expiring soon, expired, low stock) and a "Needs attention" list.
-- Validation on both client and server, confirmation dialogs, and loading, empty, error and not-found states.
-- Responsive layout in a green, white and neutral theme.
+## Requirements
 
-## Architecture
+- Node.js 18 or later
+- npm
+- A MongoDB database, such as MongoDB Atlas
 
-```
-React (Vite)  --Axios, cookies-->  Express API /api/v1  --Mongoose-->  MongoDB Atlas
+## Run Locally
 
-request -> rate limit -> protect (who are you?) -> resolveScope (which data may you touch?)
-        -> validate (zod) -> controller (HTTP only) -> service (business logic) -> model
-                                   |
-                       central error handler -> { success: false, error: { message } }
-```
+### Start the server
 
-The backend is layered: routes wire middleware, controllers translate HTTP, services hold business logic and models define data. On the client, all HTTP calls live in `services/`, never in components.
+Open PowerShell in the project folder and run:
 
-## Key design decisions
-
-| Decision | Why |
-|---|---|
-| Expiry status is computed on read, never stored | A stored status goes stale at midnight. One utility is the single source of truth, and status filters become date-range queries so the database and the display always agree. |
-| Consume uses one atomic conditional update (`quantity >= requested`, then `$inc`) | Two simultaneous requests can never push stock below zero, even without transactions. |
-| Inventory events are append-only and store the item name | History survives item deletion, ready for analytics. |
-| Every query is scoped by the server | The client never supplies an `ownerId`; such fields are stripped by validation. |
-| Sort fields whitelisted, search text escaped, query values typed by zod | Prevents NoSQL operator injection and arbitrary-field sorting. |
-| Session cookie is httpOnly and SameSite | Not readable from JavaScript, which limits what an XSS bug can steal. |
-| Transactions with a safe fallback | Atlas and replica sets get real transactions; a standalone local MongoDB falls back to individually safe operations. |
-
-## Getting started
-
-Requirements: Node.js 18 or newer, and a MongoDB database (a free MongoDB Atlas cluster works).
-
-```bash
-# 1. API (terminal 1)
+```powershell
 cd server
-cp .env.example .env        # Windows: copy .env.example .env
-# edit .env: set MONGODB_URI and JWT_SECRET
-npm install
-npm run dev                 # http://localhost:5000/api/v1/health
+Copy-Item .env.example .env
+```
 
-# 2. Client (terminal 2)
+Edit `server/.env` and set `MONGODB_URI` and `JWT_SECRET`. Keep this file private; **do not commit it to GitHub**.
+
+Then start the server:
+
+```powershell
+npm install
+npm run dev
+```
+
+The API runs at `http://localhost:5000/api/v1`.
+
+### Start the client
+
+Open a second PowerShell window in the project folder and run:
+
+```powershell
 cd client
 npm install
-npm run dev                 # http://localhost:5173
+npm run dev
 ```
 
-In development, Vite proxies `/api` to the Express server, so the browser sees a single origin and the session cookie works without extra setup. If you use Atlas, add your current IP address under Network Access.
-
-### Environment variables (server/.env)
-
-| Variable | Purpose |
-|---|---|
-| `MONGODB_URI` | Connection string (required) |
-| `JWT_SECRET` | Long random string, at least 16 characters (required) |
-| `PORT` | API port (default 5000) |
-| `CLIENT_URL` | Allowed CORS origin (default http://localhost:5173) |
-| `SESSION_DAYS` | Session lifetime in days (default 7) |
-| `COOKIE_SAMESITE` | `lax` (default), or `none` for cross-site hosting (forces Secure cookies) |
-| `BCRYPT_ROUNDS` | Password hash cost (default 12) |
-
-Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Never commit `.env`; it is listed in `.gitignore`.
-
-The client has one optional variable, `VITE_API_URL`, for an API hosted at a different address.
-
-## API
-
-Base path `/api/v1`. Responses are `{ success, data, meta? }`, or `{ success: false, error: { message, details? } }`.
-
-| Endpoint | Description |
-|---|---|
-| `POST /auth/register`, `/auth/login`, `/auth/logout` | Authentication; sets or clears the session cookie |
-| `GET /auth/me` | Current user |
-| `GET /pantry/items` | List with `search`, `category`, `location`, `status`, `sort`, `order`, `page`, `limit` |
-| `POST /pantry/items` | Create item (quantity must be above 0) |
-| `GET`, `PUT`, `PATCH`, `DELETE /pantry/items/:itemId` | Read, replace, partially update, delete |
-| `POST /pantry/items/:itemId/consume` | Record use; 409 if more than available |
-| `GET /pantry/expiring`, `/pantry/summary` | Items needing attention; dashboard counts |
-| `POST`, `GET /households`, `GET`, `PATCH /households/:id` | Basic household endpoints (API only; no screens yet) |
-
-## Pages
-
-| Route | Page |
-|---|---|
-| `/` | Landing |
-| `/login`, `/register` | Authentication |
-| `/app/dashboard` | Summary and items needing attention |
-| `/app/pantry` | Searchable, filterable list (filters live in the URL) |
-| `/app/pantry/new`, `/app/pantry/:itemId`, `/app/pantry/:itemId/edit` | Add, details with "Record use", edit |
-| `*` | Not found |
-
-The other sidebar entries (Recipes, Shopping list, Waste, Analytics, Households, Settings) are marked "Soon" and open placeholder pages.
+Open the local address printed by Vite, usually `http://localhost:5173`. In development, the client sends API requests through the Vite proxy.
 
 ## Testing
 
-```bash
-cd server
-npm test        # 26 automated tests, no database needed
-```
+The latest server test run shown during project preparation completed with **84 tests passed and 0 failed**.
 
-The tests cover expiry boundary logic, validation rules (quantity, dates, whitelisted sort, weak passwords) and HTTP behaviour (protected routes reject anonymous requests and forged cookies, malformed JSON returns 400 without a stack trace, unknown routes return a JSON 404). Database-backed behaviour (CRUD, filtering, consumption limits, isolation between users) was tested manually with Postman. The client has no automated tests yet.
+The client currently does not have an `npm test` script configured.
 
-## Known limitations
+## Future Improvements
 
-- Expiry dates are compared by UTC day, so a status can change about 5.5 hours away from local midnight in India.
-- Repeated fractional consumption (for example 0.1 at a time) can leave tiny rounding residues.
-- Date labels are treated as labels only. The app never claims that food is safe.
-- Not deployed yet.
+Possible enhancements beyond the current project scope include:
 
-## Roadmap
+- Add browser-based end-to-end tests.
+- Improve ingredient matching for more ingredient names and units.
+- Add optional expiry reminders.
+- Explore a mobile version and barcode scanning.
+- Add data export and production monitoring.
 
-1. ✅ Backend: auth, personal pantry, consumption, expiry
-2. ✅ React client: auth, dashboard, pantry pages
-3. Households: invitations, roles, household switcher, settings
-4. Recipes, the Food Rescue Engine, consumption history, waste tracking
-5. Shopping list, analytics, external recipe API with fallback
-6. Deployment, Postman collection, diagrams, report
+## Project Documentation
+
+- [API documentation](docs/API.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Demo script](docs/DEMO_SCRIPT.md)
+- [Postman collection](docs/FreshTrack.postman_collection.json)
+- [Project report](docs/PROJECT_REPORT.md)
