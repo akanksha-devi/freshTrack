@@ -4,7 +4,6 @@ import ProtectedRoute from './ProtectedRoute.jsx';
 import PublicOnlyRoute from './PublicOnlyRoute.jsx';
 import AppLayout from '../layouts/AppLayout.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
-import ComingSoon from '../pages/ComingSoon.jsx';
 
 // Route-level code splitting: each page is downloaded only when first visited.
 const Landing = lazy(() => import('../pages/Landing.jsx'));
@@ -18,6 +17,8 @@ const PantryEdit = lazy(() => import('../pages/PantryEdit.jsx'));
 const Recipes = lazy(() => import('../pages/Recipes.jsx'));
 const RecipeDetail = lazy(() => import('../pages/RecipeDetail.jsx'));
 const Waste = lazy(() => import('../pages/Waste.jsx'));
+const Shopping = lazy(() => import('../pages/Shopping.jsx'));
+const Analytics = lazy(() => import('../pages/Analytics.jsx'));
 const Households = lazy(() => import('../pages/Households.jsx'));
 const Settings = lazy(() => import('../pages/Settings.jsx'));
 const AcceptInvite = lazy(() => import('../pages/AcceptInvite.jsx'));
@@ -40,9 +41,9 @@ export default function AppRoutes() {
           <Route path="pantry/:itemId/edit" element={<PantryEdit />} />
           <Route path="recipes" element={<Recipes />} />
           <Route path="recipes/:recipeId" element={<RecipeDetail />} />
-          <Route path="shopping-list" element={<ComingSoon title="Shopping list" phase="Phase 5" text="A shopping list with restock suggestions based on your low-stock levels." />} />
+          <Route path="shopping-list" element={<Shopping />} />
           <Route path="waste" element={<Waste />} />
-          <Route path="analytics" element={<ComingSoon title="Analytics" phase="Phase 5" text="Charts for waste, consumption and expiry, calculated from your own records." />} />
+          <Route path="analytics" element={<Analytics />} />
           <Route path="households" element={<Households />} />
           <Route path="settings" element={<Settings />} />
         </Route>

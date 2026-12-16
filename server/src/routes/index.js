@@ -7,5 +7,7 @@ router.use('/pantry', require('./pantryRoutes'));
 router.use('/recipes', require('./recipeRoutes'));
 router.use('/rescue', require('./rescueRoutes'));
 router.use('/waste', require('./wasteRoutes'));
+router.use('/shopping-list', require('./shoppingRoutes'));
+router.use('/analytics', require('./analyticsRoutes'));
 
 module.exports = router;

@@ -84,3 +84,16 @@ test('phase 4 routes are behind authentication', async () => {
     assert.equal(res.status, 401, `${method} ${path}`);
   }
 });
+
+test('shopping list and analytics routes are behind authentication', async () => {
+  const id = '507f1f77bcf86cd799439011';
+  const calls = [
+    ['GET', '/shopping-list'], ['GET', '/shopping-list/suggestions'], ['POST', '/shopping-list', { name: 'Milk', quantity: 1, unit: 'l' }],
+    ['PATCH', `/shopping-list/${id}`, { isPurchased: true }], ['DELETE', `/shopping-list/${id}`], ['POST', `/shopping-list/${id}/purchase`, {}],
+    ['GET', '/analytics/dashboard'], ['GET', '/analytics/waste-trends'], ['GET', '/analytics/consumption'], ['GET', '/analytics/expiry'],
+  ];
+  for (const [method, path, body] of calls) {
+    const res = await json(path, { method, ...(body && { body: JSON.stringify(body) }) });
+    assert.equal(res.status, 401, `${method} ${path}`);
+  }
+});

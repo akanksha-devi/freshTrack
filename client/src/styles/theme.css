@@ -195,3 +195,9 @@ details > summary { cursor: pointer; }
   .ledger-3 .ledger-item { border-right: 0; border-bottom: 1px solid var(--ft-line); }
   .parts { grid-template-columns: 1fr; }
 }
+
+/* Shopping list and analytics */
+.shop-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--ft-line); }
+.shop-row:last-child { border-bottom: 0; }
+.chart-card { margin: 0; }
+.chart-area { margin-top: 0.75rem; min-width: 0; }

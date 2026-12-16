@@ -10,6 +10,7 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import FoodRescueSection from '../components/FoodRescueSection.jsx';
 import RecentActivity from '../components/RecentActivity.jsx';
+import WasteGlance from '../components/WasteGlance.jsx';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -32,6 +33,12 @@ export default function Dashboard() {
           <Link to="/app/pantry/new" className="btn btn-primary"><i className="bi bi-plus-lg me-1" aria-hidden="true" />Add item</Link>
         )}
       </div>
+
+      <nav className="d-flex flex-wrap gap-2 mb-4" aria-label="Quick actions">
+        <Link to="/app/recipes" className="btn btn-outline-secondary btn-sm"><i className="bi bi-journal-text me-1" aria-hidden="true" />Find recipes</Link>
+        <Link to="/app/shopping-list" className="btn btn-outline-secondary btn-sm"><i className="bi bi-cart3 me-1" aria-hidden="true" />Shopping list</Link>
+        {canWrite && <Link to="/app/waste" className="btn btn-outline-secondary btn-sm"><i className="bi bi-trash3 me-1" aria-hidden="true" />Record waste</Link>}
+      </nav>
 
       {loading && <LoadingSpinner label="Loading your pantry" />}
       <ErrorMessage message={error} onRetry={reload} />
@@ -70,6 +77,7 @@ export default function Dashboard() {
           </section>
 
           <FoodRescueSection />
+          <WasteGlance />
           <RecentActivity />
         </>
       )}

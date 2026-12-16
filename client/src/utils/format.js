@@ -18,3 +18,8 @@ export function dayText(status, days) {
 const dateTimeFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 export const formatDateTime = (iso) => (iso ? dateTimeFmt.format(new Date(iso)) : '');
 export const percent = (weight) => `${Math.round(weight * 100)}%`;
+
+// Chart labels. Periods are UTC calendar weeks (label = the Monday) or months.
+const weekFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const monthFmt = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const periodLabel = (iso, unit) => (unit === 'month' ? monthFmt : weekFmt).format(new Date(iso));
